@@ -1,0 +1,8 @@
+"""Environment-based application configuration."""
+import os
+from dotenv import load_dotenv
+load_dotenv()
+NANOGPT_API_KEY = os.getenv("NANOGPT_API_KEY", "")
+NANOGPT_BASE_URL = os.getenv("NANOGPT_BASE_URL", "https://nano-gpt.com/api/v1").rstrip("/")
+NANOGPT_MODEL = os.getenv("NANOGPT_MODEL", "chatgpt-4o-latest")
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
