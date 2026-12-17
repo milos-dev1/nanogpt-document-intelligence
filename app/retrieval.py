@@ -14,7 +14,7 @@ def retrieve(question: str, chunks: list[Chunk], limit: int = 5) -> list[Chunk]:
     document_frequency = {term: sum(term in counts for counts in term_frequency) for term in query_terms}
     ranked = []
     for chunk, counts in zip(chunks, term_frequency):
-        score = sum(counts[term] * (1 + 1 / document_frequency[term]) for term in query_terms)
+        score = sum(counts[term] * (1 + 1 / (1 + document_frequency.get(term, 0))) for term in query_terms)
         if score:
             ranked.append((score, chunk))
     ranked.sort(key=lambda item: item[0], reverse=True)
