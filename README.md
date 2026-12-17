@@ -1,54 +1,66 @@
 # NanoGPT Document Intelligence
 
-An educational, beginner-friendly application for asking questions about PDF and text documents with a NanoGPT-powered language model.
+An educational FastAPI application for asking questions about PDF, TXT, and Markdown documents using NanoGPT. It teaches document extraction, chunking, keyword retrieval, grounded generation, and source references.
 
-## What it teaches
+## What it does
 
-- Extracting text from PDF and plain-text files
-- Splitting documents into small, traceable chunks
-- Retrieving relevant passages for a question
-- Grounding model answers in retrieved context
-- Showing page-level source references
-- Building a small FastAPI web application
+1. Upload a PDF, TXT, or Markdown file.
+2. Extract text (PDF text is retained with page numbers).
+3. Split text into overlapping chunks.
+4. Store chunks in a simple in-memory collection.
+5. Retrieve passages using keyword overlap.
+6. Send the question and selected passages to NanoGPT.
+7. Return the answer with source filenames and page references.
 
-## Planned first version
+## What you will learn
 
-1. Upload PDF, TXT, or Markdown files.
-2. Ask questions about the uploaded documents.
-3. Receive an answer with source snippets and page references.
-4. Summarize a document.
-5. Compare information across uploaded documents.
+- Why document text must be extracted before a model can use it.
+- How chunk size and overlap affect retrieval.
+- How a simple keyword retriever works.
+- Why source metadata should be owned by the application.
+- How to separate ingestion, retrieval, generation, and the API.
 
-## Technology
+## Architecture
 
-- Python 3.11+
-- FastAPI
-- PyMuPDF for PDF text extraction
-- NanoGPT API (OpenAI-compatible chat completions endpoint)
-- A small in-memory retrieval layer for the educational first version
-- pytest
-
-The first version intentionally avoids a vector database and complex agent frameworks. The goal is to make each step understandable.
+    Upload -> Extract -> Chunk -> In-memory store
+                                  |
+    Question -> Keyword retrieval
+                                  |
+                                  v
+                         Source-labelled context
+                                  |
+                                  v
+                               NanoGPT
+                                  |
+                                  v
+                         Answer + page sources
 
 ## Quick start
 
-```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
-pip install -e "[dev]"
-cp .env.example .env
-# Add your NanoGPT API key to .env
-uvicorn app.main:app --reload
-```
+Use Python 3.10+.
 
-Open http://127.0.0.1:8000/docs for the interactive API documentation.
+    git clone https://github.com/milos-dev1/nanogpt-document-intelligence.git
+    cd nanogpt-document-intelligence
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -e ".[dev]"
+    cp .env.example .env
 
-## Configuration
+Set NANOGPT_API_KEY and, if needed, NANOGPT_MODEL / NANOGPT_BASE_URL in .env. Then run:
 
-Set `NANOGPT_API_KEY` in `.env`. The default API base URL is `https://nano-gpt.com/api/v1`. You can override the URL and model with environment variables.
+    uvicorn app.main:app --reload
 
-Never commit API keys or real private documents.
+Open http://127.0.0.1:8000. API documentation is available at http://127.0.0.1:8000/docs.
 
-## Learning path
+## Tests and learning guide
 
-See [docs/](docs/) for the concepts and step-by-step build guide.
+    pytest -q
+
+Tests cover ingestion, chunking, retrieval, and API behavior. They do not require a live NanoGPT request.
+
+- [Chapter 1 — Concepts and RAG Foundations](docs/01-concepts.md)
+- [Chapter 2 — Build the Application](docs/02-build-guide.md)
+
+## Limitations
+
+Storage is in memory and is cleared when the server restarts. Keyword retrieval can miss synonyms and paraphrases. Scanned PDFs need OCR. This is a single-user educational demo, not a hardened multi-user document service. Add authentication, persistent storage, user isolation, quotas, and upload scanning before public deployment.
