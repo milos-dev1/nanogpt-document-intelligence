@@ -25,7 +25,7 @@ async def home():
 <div class="panel"><h2>2. Ask a question</h2><textarea id="question" placeholder="What are the main points in this document?"></textarea><p><button onclick="ask()">Ask NanoGPT</button></p><div id="answer"></div><p id="sources" class="muted"></p></div>
 <p class="muted">Demo storage is temporary: documents are cleared when the server restarts.</p>
 <script>
-async function refresh(){let r=await fetch('/api/documents'),ds=await r.json();document.querySelector('#docs').innerHTML=ds.map(d=>'<li>'+safe(d.filename)+' ('+d.page_count+' pages) <button onclick="removeDoc(\\''+d.id+'\\')">Remove</button></li>').join('')}
+async function refresh(){let r=await fetch('/api/documents'),ds=await r.json();let list=document.querySelector('#docs');list.innerHTML=ds.map(d=>'<li>'+safe(d.filename)+' ('+d.page_count+' pages) <button data-id="'+d.id+'">Remove</button></li>').join('');list.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>removeDoc(b.dataset.id)))}
 function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function uploadFile(){let f=document.querySelector('#file').files[0];if(!f)return;let fd=new FormData();fd.append('file',f);let r=await fetch('/api/documents',{method:'POST',body:fd}),b=await r.json();document.querySelector('#status').textContent=r.ok?'Uploaded '+b.filename:(b.detail||'Upload failed');if(r.ok)refresh()}
 async function removeDoc(id){await fetch('/api/documents/'+id,{method:'DELETE'});refresh()}
